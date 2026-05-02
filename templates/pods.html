@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pods - KubePilot</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-brand"><span class="brand-icon">☸️</span><span class="brand-text">KubePilot</span></div>
+  <div class="topbar-nav">
+    <a href="/" class="tb-link">Clusters</a>
+    <a href="/pods" class="tb-link active">Pods</a>
+    <a href="/logs" class="tb-link">Logs</a>
+  </div>
+</nav>
+<main class="main">
+  <h1>Pod Management</h1>
+  <div class="table-wrap card">
+    <table>
+      <thead><tr><th>Name</th><th>Namespace</th><th>Status</th><th>CPU</th><th>Memory</th><th>Node</th><th>Restarts</th><th>Age</th></tr></thead>
+      <tbody>
+        {{range .pods}}
+        <tr>
+          <td><code>{{.Name}}</code></td>
+          <td><span class="ns-badge">{{.Namespace}}</span></td>
+          <td><span class="pod-status" style="color:{{statusColor .Status}}">● {{.Status}}</span></td>
+          <td>{{.CPU}}</td><td>{{.Memory}}</td><td>{{.Node}}</td><td>{{.Restarts}}</td><td>{{.Age}}</td>
+        </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

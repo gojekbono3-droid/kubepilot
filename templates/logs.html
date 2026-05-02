@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logs - KubePilot</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-brand"><span class="brand-icon">☸️</span><span class="brand-text">KubePilot</span></div>
+  <div class="topbar-nav">
+    <a href="/" class="tb-link">Clusters</a>
+    <a href="/pods" class="tb-link">Pods</a>
+    <a href="/logs" class="tb-link active">Logs</a>
+  </div>
+</nav>
+<main class="main">
+  <h1>Cluster Logs</h1>
+  <div class="log-stream card">
+    {{range .logs}}
+    <div class="log-line log-{{.Level}}">
+      <span class="log-ts">{{.Timestamp}}</span>
+      <span class="log-level">{{.Level}}</span>
+      <span class="log-src">[{{.Source}}]</span>
+      <span class="log-ns">{{.Namespace}}</span>
+      <span class="log-msg">{{.Message}}</span>
+    </div>
+    {{end}}
+  </div>
+</main>
+</body>
+</html>

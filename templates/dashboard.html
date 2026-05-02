@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KubePilot - Cluster Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+<nav class="topbar">
+  <div class="topbar-brand"><span class="brand-icon">☸️</span><span class="brand-text">KubePilot</span></div>
+  <div class="topbar-nav">
+    <a href="/" class="tb-link active">Clusters</a>
+    <a href="/pods" class="tb-link">Pods</a>
+    <a href="/logs" class="tb-link">Logs</a>
+  </div>
+  <div class="topbar-right">
+    <span class="cluster-count">{{.stats.clusters}} clusters</span>
+    <span class="alert-badge" id="alertCount">{{.stats.alerts}} alerts</span>
+  </div>
+</nav>
+
+<main class="main">
+  <header class="page-hdr">
+    <div>
+      <h1>Cluster Overview</h1>
+      <p class="sub">Multi-cluster Kubernetes infrastructure monitoring with AI-powered anomaly detection</p>
+    </div>
+    <button class="btn btn-primary" onclick="runAnalysis()">🤖 AI Analyze</button>
+  </header>
+
+  <div class="cluster-grid">
+    {{range .clusters}}
+    <a href="/cluster/{{.Name}}" class="cluster-card card">
+      <div class="cc-header">
+        <div class="cc-provider">{{.Provider}}</div>
+        <div class="cc-status" style="color:{{statusColor .Status}}">● {{.Status}}</div>
+      </div>
+      <h3 class="cc-name">{{.Name}}</h3>
+      <div class="cc-region">📍 {{.Region}} · K8s {{.Version}}</div>
+      <div class="cc-metrics">
+        <div class="cc-metric">
+          <span class="cc-metric-label">Nodes</span>
+          <span class="cc-metric-value">{{.Nodes}}</span>
+        </div>
+        <div class="cc-metric">
+          <span class="cc-metric-label">Pods</span>
+          <span class="cc-metric-value">{{.Pods}}</span>
+        </div>
+        <div class="cc-metric">
+          <span class="cc-metric-label">NS</span>
+          <span class="cc-metric-value">{{.Namespaces}}</span>
+        </div>
+      </div>
+      <div class="cc-resources">
+        <div class="res-row">
+          <span>CPU</span>
+          <div class="res-bar"><div class="res-fill" style="width:{{printf "%.0f" .CPU.Percent}}%;background:{{if gt .CPU.Percent 70.0}}#f59e0b{{else}}#3b82f6{{end}}"></div></div>
+          <span class="res-pct">{{printf "%.0f" .CPU.Percent}}%</span>
+        </div>
+        <div class="res-row">
+          <span>MEM</span>
+          <div class="res-bar"><div class="res-fill" style="width:{{printf "%.0f" .Memory.Percent}}%;background:{{if gt .Memory.Percent 70.0}}#f59e0b{{else}}#3b82f6{{end}}"></div></div>
+          <span class="res-pct">{{printf "%.0f" .Memory.Percent}}%</span>
+        </div>
+      </div>
+    </a>
+    {{end}}
+  </div>
+
+  <div class="split-layout">
+    <div class="panel">
+      <h2>🚨 Active Alerts</h2>
+      <div class="alert-list">
+        {{range .alerts}}
+        <div class="alert-item alert-{{.Severity}}">
+          <span class="alert-sev">{{.Severity}}</span>
+          <div class="alert-body">
+            <p>{{.Message}}</p>
+            <span class="alert-meta">{{.Source}} · {{.Timestamp}} · {{.Namespace}}</span>
+          </div>
+        </div>
+        {{end}}
+      </div>
+    </div>
+    <div class="panel">
+      <h2>📊 Resource Summary</h2>
+      <div class="resource-cards">
+        <div class="res-card">
+          <div class="res-gauge">
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#3b82f6" stroke-width="10" stroke-dasharray="178 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg>
+            <div class="gauge-label">71%</div>
+          </div>
+          <span>Cluster CPU</span>
+        </div>
+        <div class="res-card">
+          <div class="res-gauge">
+            <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="10"/><circle cx="50" cy="50" r="40" fill="none" stroke="#8b5cf6" stroke-width="10" stroke-dasharray="128 251" stroke-dashoffset="0" transform="rotate(-90 50 50)"/></svg>
+            <div class="gauge-label">51%</div>
+          </div>
+          <span>Cluster Memory</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="aiResult" class="ai-result card" style="display:none"></div>
+</main>
+
+<script>
+async function runAnalysis() {
+  const el = document.getElementById('aiResult');
+  el.style.display = 'block';
+  el.innerHTML = '🤖 Analyzing cluster health...';
+  const r = await fetch('/api/analyze', {method:'POST'});
+  const d = await r.json();
+  el.innerHTML = '<h3>🤖 AI Analysis</h3><p>'+d.analysis+'</p><h4>Recommendations:</h4><ul>'+d.recommendations.map(r=>'<li>'+r+'</li>').join('')+'</ul>';
+}
+</script>
+</body>
+</html>
